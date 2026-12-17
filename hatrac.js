@@ -1,5 +1,6 @@
 const http = require('axios');
 var Q = require('q');
+var formatError = require('./model/utils.js').formatError;
 
 var Hatrac = require('./model/hatrac.js');
 
@@ -20,7 +21,7 @@ exports.deleteFileVersion = (options) => {
   hatrac.deleteVersion(config.file, config.version).then(() => {
     defer.resolve();
   }, (err) => {
-    console.dir(err);
+    console.log(formatError(err));
     defer.reject(err);
   });
 

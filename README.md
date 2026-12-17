@@ -49,7 +49,7 @@ ermrestUtils.importData(configuration).then(function(data) {
 	console.log("Data imported with catalogId " + data.catalogId);
 }, function(err) {
 	console.log("Unable to import data");
-	console.dir(err);
+	console.log(err.message || err);
 });
 ```
 
@@ -80,7 +80,7 @@ ermrestUtils.createSchemasAndEntities(configuration).then(function(data) {
 	console.log("Data imported with catalogId " + data.catalogId);
 }, function(err) {
 	console.log("Unable to import data");
-	console.dir(err);
+	console.log(err.message || err);
 });
 
 ```
@@ -163,7 +163,7 @@ dataUtils.importACLS(config).then(function() {
     process.exit(0);
 }, function(err) {
     console.log("Unable to import acls");
-    console.dir(err);
+    console.log(err.message || err);
     process.exit(1);
 });
 ```
@@ -181,7 +181,7 @@ ermrestUtils.tear(configuration).then(function(data) {
 	console.log("Data cleanedup");
 }, function(err) {
 	console.log("Unable to cleanup data");
-	console.dir(err);
+	console.log(err.message || err);
 });
 
 ```
@@ -202,6 +202,17 @@ ermrestUtils.download({
 	console.log("Data imported with catalogId " + data.catalogId);
 }, function(err) {
 	console.log("Unable to import data");
-	console.dir(err);
+	console.log(err.message || err);
 });
 ```
+
+## Commit messages and releases
+
+Releases are automated with [semantic-release](https://github.com/semantic-release/semantic-release), the same setup as ermrestjs and chaise. Commit messages, including squash-merge PR titles, must follow [conventional commits](https://www.conventionalcommits.org/en/v1.0.0/#summary):
+
+- `fix`, `perf` and `refactor` publish a patch release, and `feat` a minor one. A `BREAKING CHANGE:` footer publishes a major one.
+- `docs`, `chore`, `test` and `ci` don't publish anything.
+
+`npm clean-install` sets up a husky hook that runs commitlint on every local commit.
+
+To release, run the "Release" workflow from the Actions tab on `master`. Run it with `dry-run` checked first to see the version and notes it would publish. The real run publishes to npm through npm trusted publishing (no token, with provenance), creates a GitHub release, and commits the new version to `package.json`.

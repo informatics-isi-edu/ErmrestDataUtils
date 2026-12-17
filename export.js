@@ -1,6 +1,7 @@
 
 const axios = require('axios');
 const fs = require('fs');
+const formatError = require('./model/utils.js').formatError;
 var dataSetupCode =  require('./import.js');
 
 exports.download = function (options) {
@@ -48,7 +49,7 @@ exports.download = function (options) {
           console.log(table);
         } catch (error) {
           console.log(`unable to save data for table: ${table}`);
-          console.oog(error);
+          console.log(formatError(error));
         }
       };
 

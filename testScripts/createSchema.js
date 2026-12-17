@@ -1,11 +1,13 @@
 var dataUtils = require('./../import.js');
+const { ISRD_TESTERS } = require('./acls.js');
+const { formatError } = require('../model/utils.js');
 
 var configuration = {
     setup: {
         "catalog": {
             "id": 35588,
             "acls": {
-                "write": ["*"] // everybody can write!
+                "owner": [ISRD_TESTERS] // isrd-testers owns the catalog
             }
         },
         "schema": {
@@ -27,5 +29,5 @@ dataUtils.importData(configuration).then(function(data) {
     console.log("Please remember to clean up the catalog.");
 }, function(err) {
     console.log("Unable to import data");
-    console.dir(err);
+    console.log(formatError(err));
 });

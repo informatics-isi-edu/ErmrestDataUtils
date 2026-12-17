@@ -1,4 +1,6 @@
 var dataUtils = require('../import.js');
+const { ISRD_TESTERS } = require('./acls.js');
+const { formatError } = require('../model/utils.js');
 
 const configuration = {
   setup: {
@@ -44,7 +46,7 @@ const createCatalog = () => {
     importAcls(catalogId);
   }).catch((err) => {
     console.log("Unable to import data");
-    console.dir(err);
+    console.log(formatError(err));
   });
 }
 
@@ -57,7 +59,7 @@ var importAcls = function (catalogId) {
         "acls": {
           "enumerate": ["*"], // everybody can read!
           "select": ["*"],
-          "write": ["https://auth.globus.org/176baec4-ed26-11e5-8e88-22000ab4b42b"], //isrd-staff
+          "owner": [ISRD_TESTERS], // isrd-testers owns the catalog
         }
       }
     },
@@ -71,7 +73,7 @@ var importAcls = function (catalogId) {
     process.exit(0);
   }, function (err) {
     console.log("Unable to import acls");
-    console.dir(err);
+    console.log(formatError(err));
     process.exit(1);
   });
 

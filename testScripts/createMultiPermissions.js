@@ -6,6 +6,8 @@
  */
 
 const dataUtils = require('../import.js');
+const { ISRD_TESTERS } = require('./acls.js');
+const { formatError } = require('../model/utils.js');
 
 const configuration = {
   setup: {
@@ -29,9 +31,7 @@ const ACLConfig = {
     "acls": {
       "enumerate": ["*"], // everybody can read!
       "select": ["*"],
-      "write": [
-        "https://auth.globus.org/9d596ac6-22b9-11e6-b519-22000aef184d" //isrd-testers
-      ],
+      "owner": [ISRD_TESTERS], // isrd-testers owns the catalog
     },
     "schemas": {
       "multi-permissions": {
@@ -185,7 +185,7 @@ const createCatalog = () => {
     importAcls(catalogId);
   }).catch((err) => {
     console.log("Unable to import data");
-    console.dir(err);
+    console.log(formatError(err));
   });
 }
 
@@ -208,7 +208,7 @@ var importAcls = function (catalogId) {
     process.exit(0);
   }, function (err) {
     console.log("Unable to import acls");
-    console.dir(err);
+    console.log(formatError(err));
     process.exit(1);
   });
 

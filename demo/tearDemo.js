@@ -2,6 +2,7 @@
 // sample usage: node tearDemo.js 30461
 
 var dataExport = require('./../import.js');
+const { formatError } = require('../model/utils.js');
 var args = process.argv;
 
 if (args.length != 3) {
@@ -22,5 +23,5 @@ dataExport.tear(configuration).then(function(data) {
     console.log("Deleted the catalog.");
 }, function(err) {
     console.err("Unable to delete catalog");
-    console.dir(err);
+    console.log(formatError(err));
 });

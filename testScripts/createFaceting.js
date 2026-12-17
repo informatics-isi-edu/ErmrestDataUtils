@@ -1,4 +1,6 @@
 var dataUtils = require('./../import.js');
+const { ISRD_TESTERS } = require('./acls.js');
+const { formatError } = require('../model/utils.js');
 var Catalog = require('./../model/catalog.js');
 
 var configuration = {
@@ -26,27 +28,14 @@ dataUtils.importData(configuration).then(function(data) {
     console.log("Data imported with catalogId " + data.catalogId);
     console.log("Please remember to clean up the catalog.");
 
-    var acls = {
-        "select": [
-            "https://auth.globus.org/eae2035c-01d0-11e6-a311-c78c6eaeef83", // jchudy test
-            "https://auth.globus.org/176baec4-ed26-11e5-8e88-22000ab4b42b"  // Anyone in "isrd-staff" can read ACL
-        ],
-        "write": [
-            "https://auth.globus.org/eae2035c-01d0-11e6-a311-c78c6eaeef83", // jchudy test
-            "https://auth.globus.org/176baec4-ed26-11e5-8e88-22000ab4b42b"  // Anyone in "isrd-staff" can write ACL
-        ]
-    };
-
-    // Anyone in "isrd-staff" can read ACL
-    return Catalog.addACLs(data.schema.url, data.catalogId, acls);
-    // Anyone can read ACL
-    // return Catalog.addACLs(data.schema.url, data.catalogId, {"select": ["*"]});
+    // isrd-testers owns the catalog
+    return Catalog.addACLs(data.schema.url, data.catalogId, { "owner": [ISRD_TESTERS] });
 }, function(err) {
     console.log("Unable to import data");
-    console.dir(err);
+    console.log(formatError(err));
 }).then(function(data) {
     console.log("ACLs set");
 }, function(err) {
     console.log("Unable to set ACLs");
-    console.dir(err);
+    console.log(formatError(err));
 });
