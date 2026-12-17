@@ -1,0 +1,17 @@
+# Same setup as ermrestjs and chaise. The prefixes make Dependabot commits follow the
+# conventional commits format, so semantic-release publishes runtime dependency updates
+# (fix) and skips dev-only ones (chore).
+# https://docs.github.com/code-security/dependabot/dependabot-version-updates/configuration-options-for-the-dependabot.yml-file
+
+version: 2
+updates:
+  - package-ecosystem: "npm"
+    directory: "/"
+    schedule:
+      interval: "quarterly"
+    commit-message:
+      prefix: "fix"
+      prefix-development: "chore"
+      include: "scope"
+    versioning-strategy: "increase"
+    open-pull-requests-limit: 10

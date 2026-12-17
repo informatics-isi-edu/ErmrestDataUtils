@@ -1,4 +1,5 @@
 var hatracUtils = require('./../hatrac.js');
+const { formatError } = require('../model/utils.js');
 
 var configuration = {
   authCookie: process.env.AUTH_COOKIE,
@@ -15,5 +16,5 @@ hatracUtils.deleteFileVersion(configuration).then(() => {
   console.log("version delete");
 }, (err) => {
   console.log("Unable to delete version");
-  console.dir(err);
+  console.log(formatError(err));
 });

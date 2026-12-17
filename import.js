@@ -13,9 +13,7 @@ var Column = require('./model/column.js');
 var Entites = require('./model/entities.js');
 var Association = require('./model/association.js');
 var Q = require('q');
-
-var ermRest = require('./model/ermrest.js');
-ermRest.configure(http, require('q'))
+var formatError = require('./model/utils.js').formatError;
 
 var config = {};
 
@@ -48,7 +46,7 @@ exports.introspect = function(options) {
 	catalog.get().then(function(schema) {
 		defer.resolve(schema);
     }, function(err) {
-        console.dir(err);
+        console.log(formatError(err));
         defer.reject(err);
     });
 
@@ -121,7 +119,7 @@ exports.setup = function(options) {
 		return exports.createOrModifyCatalog(catalog, undefined, config.catalog.annotations, config.catalog.acls, config.catalog.alias);
 	}, function(err) {
 		console.log("In error with no cookie:" + ((!config.authCookie) ? true : false));
-		console.log(err ? (err.message + "\n" + err.stack) : "Cannot find session");
+		console.log(err ? formatError(err) : "Cannot find session");
 		if (!config.authCookie) {
 			return createOrModifyCatalog(catalog, undefined, config.catalog.annotations, config.catalog.acls, config.catalog.alias);
 		} else {
@@ -140,7 +138,7 @@ exports.setup = function(options) {
 		if (!config.catalog) defer.resolve({ catalogId: 1, schema:  null });
 		else defer.resolve({ catalogId: catalog.id, schema: schema });
 	}, function(err) {
-		console.dir(err);
+		console.log(formatError(err));
 		if (catalog && catalog.id) defer.reject({ catalogId: catalog.id });
 		else defer.reject(err || {});
 	});
@@ -152,7 +150,6 @@ exports.importData = function(options) {
 	var configuration = options.setup;
 	configuration.url = options.url;
 	configuration.authCookie = options.authCookie;
-	console.log(options.authCookie);
 	return exports.setup(configuration);
 };
 
@@ -396,7 +393,7 @@ var removeTables = function(defer, catalogId, schemaName) {
 		table.remove().then(function() {
 			deleteTable();
 		}, function(err) {
-			console.log(err);
+			console.log(formatError(err));
 			defer.reject(err);
 		});
 	};
@@ -610,7 +607,7 @@ var importEntities = function(tableNames, tables, schema) {
 					importedTables.push(name);
 					cb();
 				}, function(err) {
-					console.log(err);
+					console.log(formatError(err));
 					defer.reject(err);
 				});
 			} else {
@@ -693,7 +690,7 @@ var createForeignKeys = function(schema) {
     console.log("Foreignkeys created for schema " + schema.name);
     defer.resolve();
   }, function (err) {
-    console.log(err);
+    console.log(formatError(err));
     defer.reject(err);
   });
 
@@ -766,7 +763,7 @@ exports.createSchemasAndEntities = function (settings) {
     id: config.catalog.id
   });
 
-  console.log("testing the given authCookie:", settings.authCookie);
+  console.log("Checking the session of the given authCookie.");
   http.get(config.url.replace('ermrest', 'authn') + "/session").then(function(response) {
     console.log("Valid session found.");
     // create catalog or use the existing
@@ -788,7 +785,7 @@ exports.createSchemasAndEntities = function (settings) {
     }
   }).catch(function (err) {
     console.log("encountered an error while bulk creation.");
-    console.log(err);
+    console.log(formatError(err));
     if (catalog && catalog.id) defer.reject({ catalogId: catalog.id });
 		else defer.reject(err || {});
   });

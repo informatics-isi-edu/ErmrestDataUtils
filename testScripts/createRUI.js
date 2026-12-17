@@ -1,4 +1,6 @@
 var dataUtils = require('../import.js');
+const { ISRD_TESTERS } = require('./acls.js');
+const { formatError } = require('../model/utils.js');
 
 const configuration = {
   setup: {
@@ -8,9 +10,8 @@ const configuration = {
       }
     },
     "schemas": {
-      "example": {
-        "path": "schema/rui.json",
-        "entities": "data/example"
+      "rui": {
+        "path": "schema/rui.json"
       }
     }
   },
@@ -19,7 +20,7 @@ const configuration = {
 };
 
 const createCatalog = () => {
-  console.log(`server ${configuration.url} with cookie ${configuration.authCookie}`);
+  console.log(`server ${configuration.url}`);
   let catalogId;
   dataUtils.createSchemasAndEntities(configuration).then(function (data) {
     catalogId = data.catalogId;
@@ -29,7 +30,7 @@ const createCatalog = () => {
     importAcls(catalogId);
   }).catch((err) => {
     console.log("Unable to import data");
-    console.dir(err);
+    console.log(formatError(err));
   });
 }
 
@@ -42,9 +43,7 @@ var importAcls = function (catalogId) {
         "acls": {
           "enumerate": ["*"], // everybody can read!
           "select": ["*"],
-          "write": [
-            "https://auth.globus.org/9d596ac6-22b9-11e6-b519-22000aef184d" //isrd-testers
-          ],
+          "owner": [ISRD_TESTERS], // isrd-testers owns the catalog
         }
       }
     },
@@ -58,7 +57,7 @@ var importAcls = function (catalogId) {
     process.exit(0);
   }, function (err) {
     console.log("Unable to import acls");
-    console.dir(err);
+    console.log(formatError(err));
     process.exit(1);
   });
 

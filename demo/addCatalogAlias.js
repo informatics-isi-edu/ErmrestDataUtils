@@ -1,5 +1,6 @@
 
 const { createOrModifyCatalog } = require('../import.js');
+const { formatError } = require('../model/utils.js');
 
 const args = process.argv;
 
@@ -16,5 +17,5 @@ const configuration = {
 createOrModifyCatalog(configuration, process.env.AUTH_COOKIE, undefined, undefined, args[3]).then(function (data) {
   if (data) console.log(data);
 }, function (err) {
-  console.dir(err);
+  console.log(formatError(err));
 });

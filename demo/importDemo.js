@@ -1,4 +1,5 @@
 var dataUtils = require('./../import.js');
+const { formatError } = require('../model/utils.js');
 
 var configuration = {
     setup: {
@@ -24,7 +25,7 @@ dataUtils.createSchemasAndEntities(configuration).then(function(data) {
     importAcls(data.catalogId);
 }, function(err) {
     console.log("Unable to import data");
-    console.dir(err);
+    console.log(formatError(err));
 });
 
 
@@ -74,7 +75,7 @@ var importAcls = function(catalogId) {
         process.exit(0);
     }, function(err) {
         console.log("Unable to import acls");
-        console.dir(err);
+        console.log(formatError(err));
         process.exit(1);
     });
 
