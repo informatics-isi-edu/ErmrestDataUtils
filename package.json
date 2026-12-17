@@ -2,7 +2,7 @@
   "name": "@isrd-isi-edu/ermrest-data-utils",
   "description": "Allows you to import and export data using ERMrest",
   "license": "Apache-2.0",
-  "version": "0.0.7",
+  "version": "0.0.8",
   "files": [
     "model",
     "export.js",
